@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rimbun typography motion v2</title>
+<meta name="claude:search" content="A nine-page desktop kinetic typography website made from a printed zine for Kampung Rimbun, a nature fieldtrip place for children. Visitors scroll through oversized olive and brown lettering on a warm cream ground, with flying birds, fish and silhouettes of children that react to the mouse. A menu and a final info page hold about, website, Instagram, contact and a prototype feedback form.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Instrument+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#F7F4D5;--ol:#9EA462;--br:#6F5521;--g1:#D3CEB4;--g2:#B9B39A;--ink:#141310;--sc:1;--ui:1;--ex:0px;--ey:0px;--cx:calc(26px + 37px*var(--ui));--cy:calc(22px + 37px*var(--ui));
+--d:'Bagel Fat One',Impact,sans-serif;--b:'Instrument Sans',Helvetica,Arial,sans-serif;--s:'Instrument Serif',Georgia,serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-gutter:stable}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 var(--b);overflow-x:hidden}
+p{margin:0}
+::selection{background:var(--ol);color:var(--paper)}
+
+.pg{position:relative;height:var(--h,220vh)}
+.st{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--paper)}
+.stage{position:absolute;left:50%;top:50%;width:1440px;height:900px;
+  transform:translate(-50%,-50%) scale(calc(var(--sc)*(1 - max(0,var(--p,0) - .86)*.5)));
+  opacity:calc(1 - max(0,var(--p,0) - .86)*4)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;z-index:55;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .35 -.05'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* path text */
+.pt,.ly{position:absolute;inset:0;pointer-events:none}
+.pt{color:var(--c0,var(--ol))}
+.ch{position:absolute;width:0;height:0}
+.ch i{position:absolute;left:0;bottom:-.2em;font:normal 1em/1 var(--d);white-space:pre;transform:translateX(-50%);opacity:0}
+.ch b{display:inline-block;font-weight:400;pointer-events:auto;transform-origin:50% 90%;
+  translate:var(--mx,0) var(--my,0);transition:translate .45s cubic-bezier(.2,1.4,.4,1),scale .3s}
+.ch b:hover{scale:1.14 1.3}
+.echo .ch b{pointer-events:none}
+.on .ch i{animation:in 1s cubic-bezier(.2,1.35,.4,1) both;animation-delay:calc(var(--i)*32ms + var(--d0,0ms))}
+@keyframes in{from{opacity:0;transform:translateX(-50%) translateY(-1.2em) rotate(var(--r)) scale(.3)}to{opacity:1;transform:translateX(-50%)}}
+.dist{filter:url(#dist)}
+.pg:not(.act) :is(.dist,.echo,.fun,.grow){filter:none!important}
+.pg:not(.act) *,.pg:not(.act) *::before,.pg:not(.act) *::after{animation-play-state:paused!important}
+.lite *,.lite *::before{filter:none!important}
+.lite .echo{display:none}
+.lite .ch b{animation:none!important}
+.echo{color:var(--g1)}
+
+.txt{position:absolute;font-size:18px;line-height:1.38;opacity:0;transform:translateY(24px);transition:opacity .9s .5s,transform .9s .5s}
+.on .txt{opacity:1;transform:none}
+.txt.lt{font-weight:400}
+.txt.it{font-style:italic;font-weight:500}
+.txt.bi{font-style:italic;font-weight:700}
+.cb{color:var(--br)}.co{color:var(--ol)}.cg{color:#5d5a4c}
+.sil{position:absolute;pointer-events:none;user-select:none}
+
+/* progress */
+#nav{position:fixed;right:22px;top:50%;translate:0 -50%;scale:var(--ui);transform-origin:100% 50%;z-index:20;display:grid;gap:10px;justify-items:end}
+#nav a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--br);font:500 12px var(--b);height:14px}
+#nav a span{opacity:0;transition:opacity .3s;white-space:nowrap;background:var(--paper);padding:0 4px}
+#nav a::after{content:"";width:14px;height:3px;border-radius:3px;background:var(--ol);opacity:.45;transition:width .4s,opacity .4s}
+#nav a.cur::after{width:40px;opacity:1;background:var(--br)}
+#nav a:hover span{opacity:1}
+#count{position:fixed;left:28px;bottom:24px;scale:var(--ui);transform-origin:0 100%;z-index:20;font:22px/1 var(--d);color:var(--br)}
+#count small{font:500 12px var(--b);color:var(--ol);margin-left:6px}
+#bar{position:fixed;left:0;top:0;height:4px;background:var(--ol);z-index:20;width:calc(var(--g,0)*100%)}
+#cur{position:fixed;left:0;top:0;width:18px;height:18px;border:1.5px solid var(--br);border-radius:50%;pointer-events:none;z-index:60;translate:-50% -50%;transition:width .25s,height .25s,background .25s}
+#cur.big{width:64px;height:64px;background:rgba(158,164,98,.35);border-color:var(--ol)}
+
+/* menu button */
+#mbtn{position:fixed;right:26px;top:22px;scale:var(--ui);transform-origin:100% 0;z-index:40;width:74px;height:74px;border:0;background:none;cursor:pointer;padding:0;color:var(--br)}
+#mbtn svg{width:100%;height:100%;overflow:visible}
+#mbtn path{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;transition:d .5s,stroke .3s}
+#mbtn:hover path:nth-child(1){d:path("M10 22 Q 24 10 37 22 T 64 22")}
+#mbtn:hover path:nth-child(2){d:path("M10 37 Q 24 49 37 37 T 64 37")}
+#mbtn:hover path:nth-child(3){d:path("M10 52 Q 24 40 37 52 T 64 52")}
+#mbtn:hover{color:var(--ol)}
+#mbtn em{position:absolute;right:84px;top:26px;font:500 13px var(--b);font-style:normal;white-space:nowrap;opacity:0;transition:opacity .3s}
+#mbtn:hover em{opacity:1}
+#mbtn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--br);outline-offset:3px}
+
+/* menu overlay */
+#menu{position:fixed;inset:0;z-index:50;background:var(--paper);clip-path:circle(0 at calc(100% - var(--cx)) var(--cy));transition:clip-path .9s cubic-bezier(.7,0,.2,1);visibility:hidden;overflow:hidden}
+#menu.open{clip-path:circle(150% at calc(100% - var(--cx)) var(--cy));visibility:visible}
+#mclose{position:absolute;right:calc(var(--cx) - 33px);top:calc(var(--cy) - 33px);scale:var(--ui);width:66px;height:66px;border:0;background:none;cursor:pointer;color:var(--br);z-index:2}
+#mclose path{stroke:currentColor;stroke-width:8;stroke-linecap:round;fill:none}
+#mclose:hover{color:var(--ol);rotate:90deg;transition:rotate .5s}
+.mboard{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform:translate(-50%,-50%) scale(var(--sc))}
+.mwrap{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;padding:70px 110px 50px 70px}
+.mlist{list-style:none;margin:0;padding:0;display:grid;align-content:center;gap:2px}
+.mlist button{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:18px;font:58px/1.08 var(--d);color:var(--ol);white-space:nowrap}
+.mlist button small{font:20px var(--d);color:var(--br);min-width:36px}
+.mlist button .w{display:inline-flex}
+.mlist button .w span{display:inline-block;transition:transform .45s cubic-bezier(.2,1.5,.4,1),color .3s}
+.mlist button:hover .w span,.mlist button.sel .w span{color:var(--br);transform:translateY(calc(sin(var(--j)*1rad)*-.12em)) scaleY(1.25) rotate(calc(sin(var(--j)*1.7rad)*8deg))}
+.mlist button.sel small::before{content:"● ";color:var(--ol)}
+#menu .mlist li{opacity:0;transform:translateX(-60px) skewX(-12deg)}
+#menu.open .mlist li{opacity:1;transform:none;transition:opacity .6s,transform .8s cubic-bezier(.2,1.3,.4,1);transition-delay:calc(.35s + var(--n)*.08s)}
+.mpanel{align-self:center;max-height:100%;overflow:auto;padding:8px 10px 8px 4px}
+.mpanel h3{font:46px/1 var(--d);color:var(--br);margin:0 0 18px}
+.mpanel .body{animation:pin .6s cubic-bezier(.2,1.2,.4,1)}
+@keyframes pin{from{opacity:0;transform:translateY(30px) rotate(1.5deg)}}
+.mfoot{position:absolute;left:70px;bottom:26px;font:500 13px var(--b);color:var(--br)}
+
+/* info blocks */
+.body p+p{margin-top:10px}
+.body a{color:var(--br);text-decoration-color:var(--ol);text-decoration-thickness:3px;text-underline-offset:4px;font-weight:700}
+.body a:hover{color:var(--ol)}
+.ph{display:inline-block;border:2px dashed var(--br);border-radius:999px;padding:4px 14px;font:500 14px var(--b);color:var(--br)}
+.ig{display:inline-flex;gap:10px;align-items:center;font:26px var(--d)!important;text-decoration:none!important}
+.ig svg{width:30px;height:30px}
+.note{font-size:13px;color:#5d5a4c}
+
+/* form */
+.fb{display:grid;gap:12px}
+.fb .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fb label{display:grid;gap:4px;font:500 13px var(--b);color:var(--br)}
+.fb input,.fb select,.fb textarea{font:16px var(--b);color:var(--ink);background:rgba(255,255,255,.35);border:2px solid var(--ol);border-radius:18px 6px 18px 6px;padding:10px 12px;min-height:44px;width:100%}
+.fb textarea{min-height:96px;resize:vertical}
+.fb input:hover,.fb select:hover,.fb textarea:hover{border-color:var(--br)}
+.fb .bad{border-color:#a2401c;background:rgba(162,64,28,.06)}
+.fb .err{font-size:12px;color:#a2401c;min-height:0}
+.fb .go{justify-self:start;border:0;cursor:pointer;background:var(--br);color:var(--paper);font:26px/1 var(--d);padding:14px 30px 16px;border-radius:40px 12px 40px 12px;transition:transform .35s cubic-bezier(.2,1.6,.4,1),background .3s}
+.fb .go:hover{transform:rotate(-3deg) scale(1.07,1.12);background:var(--ol)}
+.fb .done{display:none;border:2px solid var(--ol);border-radius:24px 8px;padding:14px 16px;background:rgba(158,164,98,.14);font-size:15px}
+.fb .done b{font:24px var(--d);color:var(--br);display:block;margin-bottom:4px}
+.fb.sent .done{display:block;animation:pin .6s}
+.proto{font-size:12.5px;color:#5d5a4c;border-left:3px solid var(--ol);padding-left:10px}
+
+/* 01 cover */
+#p1{--h:200vh}
+.logo{position:absolute;left:56px;top:46px;font:400 40px/.9 var(--s);letter-spacing:-.01em;color:var(--ink)}
+.logo em{display:block;font-style:italic}
+.when{position:absolute;right:150px;top:56px;text-align:left;color:var(--br)}
+.when b{display:block;font:40px/1 var(--d)}
+.when strong{display:block;font:92px/.95 var(--d);font-weight:400;margin:0 0 8px}
+.when p{font-size:13.5px;line-height:1.35}
+#p1 .ch b{transform:translate(calc(max(0,var(--p) - .25)*var(--dx)*1px),calc(max(0,var(--p) - .25)*var(--dy)*1px)) rotate(calc(max(0,var(--p) - .25)*var(--dr)*1deg))}
+#p1 .echo{opacity:calc(var(--p)*3);transform:translate(calc(var(--p)*-50px),calc(var(--p)*40px))}
+#bird1{left:1080px;top:250px;width:300px;transform:translate(calc(var(--p)*700px + var(--px,0px)),calc(var(--p)*-700px + var(--py,0px))) rotate(calc(var(--p)*-20deg));animation:hover 4s ease-in-out infinite}
+@keyframes hover{50%{translate:0 -22px}}
+.scroll{position:absolute;left:56px;bottom:40px;font:500 13px var(--b);display:flex;gap:10px;align-items:center;color:var(--br)}
+.scroll::before{content:"";width:2px;height:44px;background:var(--br);animation:sc 1.6s ease-in-out infinite;transform-origin:top}
+@keyframes sc{0%{scale:1 0}50%{scale:1 1}100%{scale:1 0;transform-origin:bottom}}
+
+/* 02 */
+#p2 .main .ch b{transform:translateY(calc(sin(var(--p)*10rad + var(--i)*.55rad)*26px)) scaleY(calc(1 + sin(var(--p)*7rad + var(--i)*.4rad)*.18))}
+#p2 .echo{opacity:calc(1.1 - var(--k)*.25);
+  transform:translate(calc(var(--k)*(14px + var(--p)*40px)),calc(var(--k)*(18px + var(--p)*14px)))}
+#p2 .echo .ch i{animation-delay:calc(var(--i)*32ms + var(--k)*140ms)}
+
+/* 03 */
+#p3 .main .ch b{--t:clamp(0,calc(var(--p)*2.4 - var(--f)),1);transform:translateY(calc((1 - var(--t))*220px)) scaleY(calc(.4 + var(--t)*.6));transform-origin:50% 100%}
+#p3 .echo{opacity:calc(.6 - var(--k)*.07);transform:translate(calc(var(--k)*(-4px - var(--p)*16px)),calc(var(--k)*(10px + var(--p)*24px)))}
+#trace{position:absolute;inset:0;overflow:visible}
+#trace path{fill:none;stroke:var(--br);stroke-width:2;stroke-dasharray:2 10;opacity:.35}
+.bd{position:absolute;left:0;top:0;width:120px;will-change:transform}
+
+/* 04 */
+.arc{transform-origin:var(--ox) var(--oy);rotate:calc((.5 - var(--p))*var(--rot)*1deg)}
+#p4 .ch b{background:repeating-linear-gradient(100deg,#c3c78f 0 2px,var(--ol) 2px 5px,#8a904f 5px 6px);-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:wob 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.21s)}
+@keyframes wob{0%,100%{rotate:-5deg;scale:1}50%{rotate:5deg;scale:1.06 .94}}
+.leaf{position:absolute;width:54px;height:54px;fill:var(--ol);rotate:calc(var(--p)*var(--sp)*1deg);opacity:.9}
+
+/* 05 */
+#p5 .grow .ch b{transform-origin:50% 100%;transform:scale(calc(.7 + var(--g,0)*.3),var(--g,0)) skewX(calc((1 - var(--g,0))*var(--sk)*1deg))}
+#p5 .lets{color:var(--br)}
+#p5 .lets .ly b{animation:jit .5s steps(2) infinite;animation-delay:calc(var(--i)*-.07s)}
+@keyframes jit{50%{translate:1px -2px}}
+
+/* 06 */
+#p6 .wave .ch b{animation:wave 2.2s ease-in-out infinite;animation-delay:calc(var(--i)*-.16s)}
+@keyframes wave{0%,100%{translate:0 0;rotate:-3deg;scale:1 1}50%{translate:0 -.09em;rotate:3deg;scale:1 1.18}}
+#p6 .echo{transform:translate(calc(var(--k)*(12px + var(--p)*30px)),calc(var(--k)*(24px + var(--p)*30px)))}
+#p6 .fun{color:#9b8c6a;filter:url(#dist2)}
+#fishes{position:absolute;inset:0;pointer-events:none}
+#fishes img{position:absolute;left:0;top:0;width:46px;will-change:transform}
+#line{position:absolute;inset:0;overflow:visible;pointer-events:none}
+
+/* 07 */
+#p7 .bounce .ch b{transform:translateY(calc(sin(var(--p)*14rad + var(--i)*.9rad)*-22px)) scale(calc(1 + sin(var(--p)*9rad + var(--i)*.7rad)*.12))}
+#p7 .echo{color:#c9cb9b;filter:url(#dist2);opacity:calc(.9 - var(--k)*.2);transform:translate(calc(var(--k)*-8px),calc(var(--k)*(-14px - var(--p)*22px)))}
+#kids{left:760px;top:210px;width:250px;transform:translate(calc(var(--p)*300px - 120px),calc(var(--p)*-120px + 40px))}
+#kids img{width:100%;animation:hop .55s ease-in-out infinite alternate}
+@keyframes hop{to{translate:0 -14px}}
+
+/* 08 */
+#p8{--h:170vh}
+.con{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:26px/1.3 var(--d);color:var(--ol)}
+.con .hd{width:1440px}
+.con p{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}
+.con p.bend{transform-origin:50% 0}
+.on .con p{opacity:1;transform:none}
+.con p:nth-child(2){transition-delay:.9s}.con p:nth-child(3){transition-delay:1.2s}.con p:nth-child(4){transition-delay:1.5s}
+.con .sp{margin-top:34px}
+.con a{color:inherit;text-decoration:none;border-bottom:3px solid currentColor;transition:color .3s}
+.con a:hover{color:var(--br)}
+#bird8{left:calc(-320px - var(--ex));top:120px;width:150px;transform:translateX(calc(var(--p)*(1900px + var(--ex)*2)))}
+
+/* 09 hub */
+#p9{--h:100vh}
+#p9 .stage{transform:translate(-50%,-50%) scale(var(--sc));opacity:1}
+#p9 .main .ch b{animation:breathe 4s ease-in-out infinite;animation-delay:calc(var(--i)*-.25s)}
+@keyframes breathe{50%{scale:1.05 1.2;rotate:4deg}}
+#p9 .echo{transform:translate(calc(var(--k)*14px),calc(var(--k)*16px))}
+.hub{position:absolute;left:64px;top:345px;width:620px;display:grid;grid-template-columns:1fr 1fr;gap:22px 34px;font-size:15px;line-height:1.45}
+.hub section h3,.hubf h3{font:30px/1 var(--d);color:var(--br);margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
+.hub section h3 small,.hubf h3 small{font:16px var(--d);color:var(--ol)}
+.hub section{opacity:0;transform:translateY(20px) rotate(-1deg);transition:.8s cubic-bezier(.2,1.2,.4,1)}
+.on .hub section{opacity:1;transform:none}
+.hub section:nth-child(2){transition-delay:.15s}.hub section:nth-child(3){transition-delay:.3s}.hub section:nth-child(4){transition-delay:.45s}
+.hubf{position:absolute;left:730px;top:250px;width:540px;padding:26px 28px;border:2px solid var(--ol);border-radius:60px 16px 60px 16px;background:rgba(247,244,213,.85)}
+#bird9{left:1080px;top:70px;width:120px;animation:hover 3s ease-in-out infinite}
+.end{position:absolute;left:730px;bottom:60px;font:500 13px var(--b);color:var(--br)}
+.end a{color:inherit}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="cur"></div>
+<nav id="nav" aria-label="Pages"></nav>
+<div id="count" aria-hidden="true">01<small>/ 09</small></div>
+
+<button id="mbtn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><em>Explore Rimbun</em>
+  <svg viewBox="0 0 74 74"><path d="M10 22 Q 24 18 37 22 T 64 20"/><path d="M12 37 Q 26 41 38 37 T 62 38"/><path d="M10 52 Q 24 48 37 53 T 64 51"/></svg>
+</button>
+
+<div id="menu" role="dialog" aria-modal="true" aria-label="Rimbun menu">
+  <button id="mclose" aria-label="Close menu"><svg viewBox="0 0 66 66"><path d="M14 14 Q 34 30 52 52"/><path d="M52 13 Q 30 34 14 52"/></svg></button>
+  <div class="mboard">
+    <div class="mwrap">
+      <ol class="mlist"></ol>
+      <div class="mpanel" aria-live="polite"></div>
+    </div>
+    <div class="mfoot">Kampung Rimbun · press Esc to close</div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="dist" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75" result="m"/>
+      <feComposite in="SourceGraphic" in2="m" operator="in" result="t"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="1" seed="7" result="w"/>
+      <feDisplacementMap in="t" in2="w" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="dist2" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence id="t2" type="fractalNoise" baseFrequency=".7" numOctaves="1" seed="9" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="m"/>
+      <feComposite in="SourceGraphic" in2="m" operator="in"/>
+    </filter>
+    <filter id="grow" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 1.8" result="m"/>
+      <feComposite in="SourceGraphic" in2="m" operator="in" result="t"/>
+      <feTurbulence id="gt" type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="2" result="w"/>
+      <feDisplacementMap id="gd" in="t" in2="w" scale="30" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+<svg id="measure" width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true"></svg>
+
+<main>
+<!-- PAGE 01 — COVER -->
+<section class="pg" id="p1" data-title="A little Close To Nature">
+  <div class="st"><div class="stage">
+    <div class="logo">Kampung<em>Rimbun</em></div>
+    <div class="when txt">
+      <b>27 October</b>
+      <strong>2026</strong>
+      <p>Kampung Rimbun Conservation<br>Jl. H. Jamat No. 11, Ciater, Kecamatan Serpong, Kota<br>Tangerang Selatan, Banten 15310.</p>
+    </div>
+    <h1 aria-label="A little Close To Nature with Kampung Rimbun" style="margin:0">
+      <div class="pt dist" data-t="A little" data-d="M230 330 Q 440 210 680 230" data-s="150" data-s2="120" data-sy="1.55" data-echo="1"></div>
+      <div class="pt" data-t="Close" data-d="M80 590 Q 470 310 980 420" data-s="330" data-s2="250" data-d0="250" data-echo="1"></div>
+      <div class="pt" data-t="To Nature" data-d="M160 830 Q 600 560 1090 650" data-s="200" data-s2="150" data-d0="500" data-echo="1"></div>
+      <div class="pt" data-t="with Kampung" data-d="M690 790 Q 940 690 1230 740" data-s="78" data-s2="92" data-d0="800"></div>
+      <div class="pt" data-t="Rimbun" data-d="M860 870 Q 1100 750 1400 805" data-s="140" data-s2="170" data-d0="950" data-echo="1"></div>
+    </h1>
+    <img id="bird1" class="sil" src="img/bird.png" alt="">
+    <div class="scroll">Scroll to open the zine</div>
+  </div></div>
+</section>
+
+<!-- PAGE 02 — LITTLE ADVENTURES AWAITS -->
+<section class="pg" id="p2" data-title="Little Adventures Awaits">
+  <div class="st"><div class="stage">
+    <p class="txt bi cb" style="left:64px;top:62px;width:330px;font-size:22px">What if learning could happen beyond the class-room?</p>
+    <h2 aria-label="Little Adventures Awaits" style="margin:0">
+      <div class="pt" data-t="Little Adventures" data-d="M20 700 Q 560 500 1430 430" data-s="320" data-s2="130" data-sy="1.35" data-echo="3"></div>
+      <div class="pt" data-t="Awaits" data-d="M1010 250 Q 1180 190 1400 205" data-s="110" data-s2="96" data-sy="1.2" data-echo="3" data-d0="600"></div>
+    </h2>
+    <p class="txt lt cb" style="left:830px;top:640px;width:320px;font-size:22px;line-height:1.3">A gentle invitation to wander, learn, and see the world through curious eyes.</p>
+    <p class="txt lt cg" style="left:830px;top:760px;width:440px">With Rimbun’s fieldtrip packages, every little step becomes an opportunity to explore, discover, and get closer to the wonders of nature.</p>
+  </div></div>
+</section>
+
+<!-- PAGE 03 — DISCOVERIES GROW -->
+<section class="pg" id="p3" data-title="Discoveries Grow" style="--h:240vh">
+  <div class="st"><div class="stage">
+    <svg id="trace" viewBox="0 0 1440 900"><path id="route" pathLength="1" d="M-140 480 C 180 260 420 620 720 360 S 1100 40 1300 220 S 1500 420 1600 300"/></svg>
+    <div class="txt it" style="left:64px;top:64px;width:520px;font-size:20px">
+      <p class="cg" style="font-weight:400;font-style:normal">Because sometimes, the most wonderful lessons are found outside the pages of a book.</p>
+      <p class="cb" style="margin-top:22px;font-weight:400;font-style:normal">Through Rimbun’s nature-based experiences, children are invited to learn by doing, appreciate their surroundings, and nurture a little love for the Earth.</p>
+      <p class="co" style="margin-top:22px;font-weight:700">From observing the little wonders of nature to sharing meaningful moments with friends, every fieldtrip brings a new story to tell.</p>
+    </div>
+    <h2 aria-label="Discoveries Grow" style="margin:0">
+      <div class="pt" data-t="Discoveries Grow" data-d="M40 870 C 520 840 900 660 1250 150" data-s="120" data-s2="250" data-sy="1.3" data-echo="6" style="--c0:var(--br)"></div>
+    </h2>
+    <div id="birds"></div>
+  </div></div>
+</section>
+
+<!-- PAGE 04 — MEET THE LITTLE WONDER -->
+<section class="pg" id="p4" data-title="MEET THE Little Wonder" style="--h:240vh">
+  <div class="st"><div class="stage">
+    <p class="txt lt cb" style="left:64px;top:70px;width:420px;font-size:26px;line-height:1.3">Every leaf has a story,<br>and every little creature<br>has something to teach us.</p>
+    <p class="txt bi cb" style="left:64px;top:210px;width:460px;font-size:22px;line-height:1.35">At Rimbun, little explorers get to discover different kinds of plants, from vegetables and fruits to lovely flowers, while getting to know the animals that call the farm home.</p>
+    <h2 aria-label="MEET THE Little Wonder" style="margin:0">
+      <div class="pt arc" data-t="MEET THE" data-arc="1060,1080,800,196,300" data-s="190" data-s2="210" data-sy="1.15" style="--rot:40"></div>
+      <div class="pt arc" data-t="Little" data-arc="1060,1080,590,203,282" data-s="180" data-s2="170" data-sy="1.15" data-d0="350" style="--rot:-30"></div>
+      <div class="pt arc" data-t="Wonder" data-arc="1060,1080,410,212,290" data-s="125" data-s2="115" data-sy="1.2" data-d0="650" style="--rot:55"></div>
+    </h2>
+    <div id="leaves"></div>
+  </div></div>
+</section>
+
+<!-- PAGE 05 — LETS GET OUR HANDS DIRTY -->
+<section class="pg" id="p5" data-title="lets Get Our Hands Dirty" style="--h:260vh">
+  <div class="st"><div class="stage">
+    <div class="lets dist" aria-hidden="true">
+      <div class="pt" data-t="lets Get" data-d="M64 150 L 560 150" data-s="80" style="--c0:var(--br)"></div>
+    </div>
+    <h2 class="grow" aria-label="lets Get Our Hands Dirty" style="margin:0;filter:url(#grow)">
+      <div class="pt" data-t="Our Hands" data-d="M40 620 C 420 470 760 520 1010 900" data-s="250" data-s2="170" data-sy="1.15" style="--c0:var(--br)"></div>
+      <div class="pt" data-t="Dirty" data-d="M60 905 C 250 760 470 760 640 905" data-s="200" data-s2="160" data-sy="1.15" style="--c0:var(--br)"></div>
+    </h2>
+    <div class="co" style="position:absolute;right:120px;top:70px;width:560px;text-align:right">
+      <p class="txt lt" style="position:static;font-size:24px;line-height:1.3">A tiny seed, a little soil,<br>and a whole lot of curiosity.</p>
+      <p class="txt lt" style="position:static;margin-top:24px;font-size:20px">Through planting activities,<br>children get to experience the joy<br>of growing something with their own hands,<br>learning how plants begin their journey<br>and why caring for them matters.</p>
+      <p class="txt bi" style="position:static;margin-top:24px;font-size:22px;text-align:left;padding-left:70px">Who knows? A little seed today<br>might become tomorrow’s green wonder.</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- PAGE 06 — LITTLE SPLASH OF FUN -->
+<section class="pg" id="p6" data-title="Little splash of fun" style="--h:240vh">
+  <div class="st"><div class="stage">
+    <h2 aria-label="Little splash of fun" style="margin:0">
+      <div class="pt wave dist" data-t="Little" data-d="M40 300 Q 260 140 600 190" data-s="190" data-s2="150" data-sy="1.25" data-echo="2" style="--c0:var(--br)"></div>
+      <div class="pt wave dist" data-t="splash" data-d="M50 560 Q 330 360 720 410" data-s="230" data-s2="200" data-sy="1.25" data-echo="2" data-d0="300" style="--c0:var(--br)"></div>
+      <div class="pt fun" data-t="of" data-d="M760 200 L 1000 200" data-s="170" data-d0="700" style="--c0:#9b8c6a"></div>
+      <div class="pt fun" data-t="fun" data-d="M760 370 L 1060 370" data-s="170" data-d0="800" style="--c0:#9b8c6a"></div>
+    </h2>
+    <svg id="line" viewBox="0 0 1440 900"><path id="fline" d="M1240 174 Q 1266 280 1262 380" stroke="#141310" stroke-width="1.4" fill="none"/></svg>
+    <img class="sil" src="img/fisher.png" alt="" style="left:1000px;top:110px;width:240px">
+    <p class="txt it co" style="left:1080px;top:380px;width:220px">One of the little adventures at Rimbun is catching fish,</p>
+    <p class="txt lt co" style="left:770px;top:470px;width:470px">where curious hands and excited hearts come together for a playful moment by the water.</p>
+    <div id="fishes"></div>
+  </div></div>
+</section>
+
+<!-- PAGE 07 — PLAY AND GROW / CLIMB -->
+<section class="pg" id="p7" data-title="Play And Grow Climb" style="--h:240vh">
+  <div class="st"><div class="stage">
+    <h2 aria-label="Play And Grow Climb" style="margin:0">
+      <div class="pt" data-t="P" data-d="M30 520 L 400 520" data-s="560" data-sy="1.05"></div>
+      <div class="pt bounce" data-t="lay" data-d="M370 330 L 800 330" data-s="230" data-d0="200"></div>
+      <div class="pt" data-t="And" data-d="M390 440 L 600 440" data-s="90" data-d0="400"></div>
+      <div class="pt bounce" data-t="Grow" data-d="M360 720 Q 760 650 1030 300" data-s="250" data-s2="210" data-sy="1.1" data-d0="500"></div>
+      <div class="pt" data-t="Climb" data-d="M240 905 Q 620 840 980 895" data-s="230" data-s2="250" data-echo="3" data-d0="700"></div>
+    </h2>
+    <div id="kids" class="sil"><img src="img/kids.png" alt=""></div>
+    <p class="txt lt co" style="left:1070px;top:440px;width:250px;font-size:16px">Every step brings a new discovery, every challenge brings a little courage, and every laugh becomes part of the adventure.</p>
+    <p class="txt lt co" style="left:1030px;top:640px;width:330px">Through Rimbun’s outbound activities, children can move, play, and take on fun challenges while learning the little things that make teamwork special.</p>
+  </div></div>
+</section>
+
+<!-- PAGE 08 — LET'S STAY CONNECTED -->
+<section class="pg" id="p8" data-title="Let’s stay connected">
+  <div class="st"><div class="stage">
+    <img id="bird8" class="sil" src="img/bird.png" alt="">
+    <div class="con">
+      <div style="height:240px;position:relative" class="hd" aria-label="Let’s stay connected!">
+        <div class="pt" data-t="Let’s stay connected!" data-d="M330 50 Q 720 100 1110 50" data-s="56" data-s2="56" data-center="1"></div>
+        <div class="pt" data-t="Have questions or want to plan your next" data-d="M130 120 Q 720 180 1310 120" data-s="44" data-s2="44" data-center="1" data-d0="300"></div>
+        <div class="pt" data-t="little adventure with Rimbun?" data-d="M280 185 Q 720 230 1160 185" data-s="44" data-s2="44" data-center="1" data-d0="600"></div>
+      </div>
+      <p style="margin-top:40px">Reach out to us!<br>Contact Person<br>WhatsApp: <a href="https://wa.me/6281292203593">0812-9220-3593</a><br>Instagram: <a href="https://www.instagram.com/rimbun.csr/">@rimbun.csr</a></p>
+      <p class="sp">We can’t wait to explore with you!</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- PAGE 09 — LET'S EXPLORE MORE -->
+<section class="pg" id="p9" data-title="Let’s Explore More">
+  <div class="st"><div class="stage">
+    <h2 aria-label="Let’s Explore More" style="margin:0">
+      <div class="pt" data-t="LET’S EXPLORE" data-d="M50 190 Q 380 60 760 150" data-s="120" data-s2="96" data-sy="1.25" data-echo="2"></div>
+      <div class="pt" data-t="MORE" data-d="M300 285 Q 470 230 690 262" data-s="110" data-s2="120" data-sy="1.3" data-echo="2" data-d0="500" style="--c0:var(--br)"></div>
+    </h2>
+    <img id="bird9" class="sil" src="img/bird.png" alt="">
+    <div class="hub">
+      <section data-k="about">
+        <h3><small>01</small>About Rimbun</h3>
+        <div class="body">
+          <p>Kampung Rimbun Conservation in Ciater, Serpong, South Tangerang, is a place where little ones get close to nature.</p>
+          <p>Its fieldtrip packages turn learning into adventure beyond the class-room: meeting plants and farm animals, planting seeds, catching fish and outbound play.</p>
+          <p class="note">Summarised from the Rimbun zine.</p>
+        </div>
+      </section>
+      <section data-k="web">
+        <h3><small>02</small>Our Website</h3>
+        <div class="body">
+          <p>Visit Rimbun’s official website:</p>
+          <p><span class="ph">Website URL to be added</span></p>
+          <p class="note">Placeholder: the official address is not in the zine yet.</p>
+        </div>
+      </section>
+      <section data-k="ig">
+        <h3><small>03</small>Follow Our Journey</h3>
+        <div class="body">
+          <p><a class="ig" href="https://www.instagram.com/rimbun.csr/"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="3" y="3" width="24" height="24" rx="8"/><circle cx="15" cy="15" r="5.6"/><circle cx="22" cy="8" r="1.2" fill="currentColor"/></svg>@rimbun.csr</a></p>
+        </div>
+      </section>
+      <section data-k="contact">
+        <h3><small>04</small>Contact Information</h3>
+        <div class="body">
+          <p>Contact Person<br>WhatsApp: <a href="https://wa.me/6281292203593">0812-9220-3593</a><br>Instagram: <a href="https://www.instagram.com/rimbun.csr/">@rimbun.csr</a></p>
+          <p>Email: <span class="ph">Email to be added</span></p>
+          <p class="note">Jl. H. Jamat No. 11, Ciater, Kecamatan Serpong, Kota Tangerang Selatan, Banten 15310.</p>
+        </div>
+      </section>
+    </div>
+    <div class="hubf" data-k="form">
+      <h3><small>05</small>Keluh Kesah &amp; Saran</h3>
+      <div class="body">
+        <form class="fb" id="fb" novalidate>
+          <div class="row">
+            <label>Nama<input id="fb-name" name="name" autocomplete="name" required></label>
+            <label>Email atau kontak<input id="fb-contact" name="contact" autocomplete="email" placeholder="email / nomor WhatsApp" required></label>
+          </div>
+          <label>Kategori pesan
+            <select id="fb-cat" name="cat" required>
+              <option value="">Pilih kategori</option><option>Keluh kesah</option><option>Saran</option><option>Pengalaman</option><option>Pertanyaan</option><option>Lainnya</option>
+            </select></label>
+          <label>Keluh kesah &amp; saran<textarea id="fb-msg" name="msg" required placeholder="Ceritakan pengalaman, kritik atau saranmu untuk Rimbun"></textarea></label>
+          <div class="err" aria-live="polite"></div>
+          <button class="go" type="submit">Kirim</button>
+          <div class="done" role="status"></div>
+          <p class="proto">Prototype: formulir ini belum terhubung ke server. Pesan tidak disimpan dan tidak dikirim ke Rimbun.</p>
+        </form>
+      </div>
+    </div>
+    <div class="end">Kampung Rimbun · <a href="#p1">back to the cover</a></div>
+  </div></div>
+</section>
+</main>
+
+<script>
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+const root = document.documentElement;
+const pages = [...document.querySelectorAll('.pg')];
+const ctx = document.createElement('canvas').getContext('2d');
+const msvg = document.getElementById('measure');
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function arcD(cx, cy, r, a0, a1) {
+  const p = a => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1);
+  return `M${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1}`;
+}
+
+function layer(el, cls, k) {
+  const L = document.createElement('div');
+  L.className = 'ly ' + cls;
+  if (k) L.style.setProperty('--k', k);
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', el.dataset.d);
+  msvg.appendChild(path);
+  const len = path.getTotalLength();
+  let s1 = +el.dataset.s, s2 = +(el.dataset.s2 || s1);
+  const sy = +(el.dataset.sy || 1);
+  const chars = [...el.dataset.t];
+  ctx.font = '100px "Bagel Fat One"';
+  for (let tries = 0; tries < 6; tries++) {
+    let t = 0;
+    for (const c of chars) t += ctx.measureText(c).width * (s1 + (s2 - s1) * Math.min(1, t / len)) / 100 * .9;
+    if (t <= len) break;
+    const f = len / t * .99; s1 *= f; s2 *= f;
+  }
+  // centre text along the path
+  let tot = 0;
+  for (const c of chars) tot += ctx.measureText(c).width * (s1 + (s2 - s1) * Math.min(1, tot / len)) / 100 * .9;
+  let s = el.dataset.center ? Math.max(0, (len - tot) / 2) : 0;
+  const n = chars.length;
+  chars.forEach((c, i) => {
+    const size = s1 + (s2 - s1) * Math.min(1, s / len);
+    const w = ctx.measureText(c).width * size / 100 * .9;
+    const mid = Math.min(len, s + w / 2);
+    const a = path.getPointAtLength(mid), b = path.getPointAtLength(Math.min(len, mid + 1)), a0 = path.getPointAtLength(Math.max(0, mid - 1));
+    const ang = Math.atan2(b.y - a0.y, b.x - a0.x) * 180 / Math.PI;
+    const ch = document.createElement('span');
+    ch.className = 'ch';
+    ch.style.cssText = `left:${a.x}px;top:${a.y}px;font-size:${size}px;transform:rotate(${ang}deg) scaleY(${sy})`;
+    ch.innerHTML = '<i><b></b></i>';
+    const B = ch.firstChild.firstChild;
+    B.textContent = c;
+    const st = ch.style;
+    st.setProperty('--i', i); st.setProperty('--f', (i / n).toFixed(3));
+    st.setProperty('--r', rnd(-70, 70) + 'deg');
+    st.setProperty('--dx', rnd(-500, 500)); st.setProperty('--dy', rnd(-900, -200)); st.setProperty('--dr', rnd(-120, 120));
+    st.setProperty('--sk', rnd(-40, 40));
+    ch.dataset.x = a.x; ch.dataset.y = a.y;
+    L.appendChild(ch);
+    s += w;
+  });
+  path.remove();
+  return L;
+}
+
+function build() {
+  for (const el of document.querySelectorAll('.pt')) {
+    if (el.dataset.arc) {
+      el.dataset.d = arcD(...el.dataset.arc.split(',').map(Number));
+      const [cx, cy] = el.dataset.arc.split(',');
+      el.style.setProperty('--ox', cx + 'px'); el.style.setProperty('--oy', cy + 'px');
+    }
+    if (el.dataset.d0) el.style.setProperty('--d0', el.dataset.d0 + 'ms');
+    const e = +(el.dataset.echo || 0);
+    for (let k = e; k >= 1; k--) { const L = layer(el, 'echo', k); L.setAttribute('aria-hidden', 'true'); el.appendChild(L); }
+    const M = layer(el, 'main'); M.setAttribute('aria-hidden', 'true'); el.appendChild(M);
+  }
+}
+
+// progress nav
+const nav = document.getElementById('nav');
+nav.innerHTML = pages.map((p, i) => `<a href="#${p.id}" data-i="${i}"><span>${String(i + 1).padStart(2, '0')} · ${p.dataset.title}</span></a>`).join('');
+const navA = [...nav.children];
+const count = document.getElementById('count');
+
+// leaves p4
+const leafD = 'M27 2 C 46 14 50 36 27 52 C 4 36 8 14 27 2 Z M27 10 L27 52';
+document.getElementById('leaves').innerHTML = [[600, 120, 200], [720, 300, -260], [1250, 90, 320], [1330, 330, -200], [880, 60, 150], [180, 560, -300]]
+  .map(([x, y, sp]) => `<svg class="leaf" viewBox="0 0 54 54" style="left:${x}px;top:${y}px;--sp:${sp}"><path d="${leafD}" stroke="#F7F4D5" stroke-width="2"/></svg>`).join('');
+
+// birds p3
+const route = document.getElementById('route');
+const birdsEl = document.getElementById('birds');
+const birds = [];
+for (let i = 0; i < 9; i++) {
+  const im = document.createElement('img');
+  im.src = 'img/bird.png'; im.className = 'bd sil'; im.alt = '';
+  birdsEl.appendChild(im);
+  birds.push({im, off: i * 0.045, lat: (i % 3 - 1) * 46 + rnd(-10, 10), s: .35 + (i % 4) * .12, ph: rnd(0, 6)});
+}
+
+// fish p6 (swim up toward the line)
+const fishEl = document.getElementById('fishes');
+const fpath = document.createElementNS(NS, 'path');
+fpath.setAttribute('d', 'M1262 380 C 1300 640 760 640 300 760 S -80 900 -160 940');
+msvg.appendChild(fpath);
+let flen = fpath.getTotalLength();
+const fish = [];
+for (let i = 0; i < 48; i++) {
+  const im = document.createElement('img');
+  im.src = 'img/fishone.png'; im.alt = '';
+  fishEl.appendChild(im);
+  fish.push({im, u: Math.random(), sp: rnd(.035, .055), lat: rnd(-1, 1), ph: rnd(0, 6), ox: 0, oy: 0});
+}
+
+// cursor + mouse (pointer work is batched to one run per frame)
+const cur = document.getElementById('cur');
+let mx = -999, my = -999, active = null, chars = [], mpend = false;
+let tops = [], hs = [], maxS = 1, rlen = 0;
+addEventListener('pointermove', e => {
+  mx = e.clientX; my = e.clientY;
+  cur.style.transform = `translate(${mx}px,${my}px)`;
+  cur.classList.toggle('big', !!e.target.closest('.ch b, a, button, .mlist'));
+  if (!mpend) { mpend = true; requestAnimationFrame(() => { mpend = false; repel(); }); }
+});
+
+function stagePt(sec) {
+  const st = sec.querySelector('.stage'), r = st.getBoundingClientRect();
+  const k = r.width / 1440;
+  return [(mx - r.left) / k, (my - r.top) / k, k];
+}
+
+// letters of the current page, cached (positions never change after build)
+function setChars() {
+  for (const c of chars) if (c.m) { c.B.style.setProperty('--mx', '0px'); c.B.style.setProperty('--my', '0px'); }
+  chars = [...active.querySelectorAll('.main .ch')].map(ch => ({B: ch.firstChild.firstChild, x: +ch.dataset.x, y: +ch.dataset.y, m: false}));
+}
+
+function repel() {
+  if (!active || RM || menu.classList.contains('open')) return;
+  const [sx, sy] = stagePt(active);
+  for (const c of chars) {
+    const dx = c.x - sx, dy = c.y - sy;
+    const d = Math.hypot(dx, dy) || 1, R = 260;
+    if (d < R) {
+      const f = (1 - d / R) ** 2 * 120;
+      c.B.style.setProperty('--mx', (dx / d * f).toFixed(1) + 'px');
+      c.B.style.setProperty('--my', (dy / d * f).toFixed(1) + 'px');
+      c.m = true;
+    } else if (c.m) {
+      c.B.style.setProperty('--mx', '0px'); c.B.style.setProperty('--my', '0px'); c.m = false;
+    }
+  }
+  if (active === pages[0]) {
+    pages[0].style.setProperty('--px', ((mx / innerWidth - .5) * -60) + 'px');
+    pages[0].style.setProperty('--py', ((my / innerHeight - .5) * -40) + 'px');
+  }
+}
+
+// page positions are measured once (and on resize), not every frame
+function measure() {
+  tops = pages.map(p => p.offsetTop); hs = pages.map(p => p.offsetHeight);
+  maxS = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+}
+
+// The 1440x900 board is scaled to fit entirely inside the window (contain).
+// ex/ey = extra stage units visible beside/above the board on wider or taller screens.
+function fit() {
+  const vw = root.clientWidth, vh = innerHeight;
+  const sc = Math.min(vw / 1440, vh / 900);
+  const ex = Math.max(0, (vw / sc - 1440) / 2), ey = Math.max(0, (vh / sc - 900) / 2);
+  root.style.setProperty('--sc', sc.toFixed(4));
+  root.style.setProperty('--ui', Math.min(1.5, Math.max(.85, sc)).toFixed(4));
+  root.style.setProperty('--ex', ex.toFixed(1) + 'px');
+  root.style.setProperty('--ey', ey.toFixed(1) + 'px');
+  route.setAttribute('d', `M${-140 - ex} 480 C 180 260 420 620 720 360 S 1100 40 1300 220 S 1500 420 ${1600 + ex} 300`);
+  fpath.setAttribute('d', `M1262 380 C 1300 640 760 640 300 760 S ${-80 - ex * .6} ${900 + ey * .6} ${-160 - ex} ${940 + ey}`);
+  flen = fpath.getTotalLength();
+  rlen = route.getTotalLength();
+  measure();
+}
+addEventListener('resize', fit); fit();
+
+// feedback form (prototype, nothing is sent)
+function wireForm(f) {
+  const q = n => f.querySelector(`[name=${n}]`);
+  const err = f.querySelector('.err'), done = f.querySelector('.done');
+  f.addEventListener('input', e => e.target.classList.remove('bad'));
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = q('name'), con = q('contact'), cat = q('cat'), msg = q('msg');
+    const bad = [];
+    if (name.value.trim().length < 2) bad.push([name, 'Nama wajib diisi.']);
+    const c = con.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c) && !/^\+?[\d\s-]{9,16}$/.test(c)) bad.push([con, 'Isi email yang valid atau nomor WhatsApp.']);
+    if (!cat.value) bad.push([cat, 'Pilih kategori pesan.']);
+    if (msg.value.trim().length < 10) bad.push([msg, 'Tulis pesan minimal 10 karakter.']);
+    bad.forEach(([el]) => el.classList.add('bad'));
+    err.textContent = bad.map(b => b[1]).join(' ');
+    f.classList.remove('sent');
+    if (bad.length) { bad[0][0].focus(); return; }
+    done.innerHTML = '<b></b><span></span>';
+    done.firstChild.textContent = `Terima kasih, ${name.value.trim()}!`;
+    done.lastChild.textContent = `Pesan kategori “${cat.value}” sudah kami terima di prototype ini. Karena belum ada backend, pesan ini belum tersimpan atau terkirim ke Rimbun.`;
+    void f.offsetWidth; f.classList.add('sent');
+    f.reset();
+  });
+}
+
+// menu overlay
+const menu = document.getElementById('menu'), mbtn = document.getElementById('mbtn'), mclose = document.getElementById('mclose');
+const mlist = menu.querySelector('.mlist'), mpanel = menu.querySelector('.mpanel');
+const ITEMS = [['about', 'About Us'], ['web', 'Our Website'], ['ig', 'Instagram'], ['contact', 'Contact'], ['form', 'Keluh Kesah & Saran']];
+mlist.innerHTML = ITEMS.map(([k, t], n) => `<li style="--n:${n}"><button data-k="${k}"><small>0${n + 1}</small><span class="w">${[...t].map((c, j) => `<span style="--j:${j}">${c === ' ' ? '&nbsp;' : c.replace('&', '&amp;')}</span>`).join('')}</span></button></li>`).join('');
+function show(k) {
+  mlist.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.k === k));
+  const src = document.querySelector(`#p9 [data-k="${k}"]`);
+  mpanel.innerHTML = '';
+  const h = document.createElement('h3'); h.textContent = src.querySelector('h3').lastChild.textContent; mpanel.appendChild(h);
+  const body = src.querySelector('.body').cloneNode(true);
+  body.querySelectorAll('[id]').forEach(el => el.id = 'm-' + el.id);
+  mpanel.appendChild(body);
+  const f = body.querySelector('form'); if (f) wireForm(f);
+}
+mlist.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.k); });
+function openMenu(o) {
+  menu.classList.toggle('open', o);
+  mbtn.setAttribute('aria-expanded', o);
+  document.body.style.overflow = o ? 'hidden' : '';
+  if (o) { if (!mpanel.childElementCount) show('about'); setTimeout(() => mclose.focus(), 300); } else mbtn.focus();
+}
+mbtn.addEventListener('click', () => openMenu(true));
+mclose.addEventListener('click', () => openMenu(false));
+addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) openMenu(false); });
+wireForm(document.getElementById('fb'));
+
+// scroll engine
+const bar = document.getElementById('bar');
+let GC = [];
+const gd = document.getElementById('gd'), t2 = document.getElementById('t2');
+const P = {};
+const lastP = [], isAct = [];
+let t0 = performance.now(), lastI = -1, lastG = '', lastG4 = -1, lastSeed = -1;
+let lite = false, fixedLite = false, fAcc = 0, fN = 0, bad = 0;
+
+// Lite mode: no distortion filters, no ghost copies, fewer birds and fish.
+// It switches on by itself when the frame rate stays low. ?lite=1 forces it, ?lite=0 disables the automatic switch.
+function setLite(on) {
+  lite = on; root.classList.toggle('lite', on);
+  fish.forEach((f, i) => { if (i >= 24) f.im.style.display = on ? 'none' : ''; });
+  birds.forEach((b, i) => { if (i >= 5) b.im.style.display = on ? 'none' : ''; });
+}
+const lq = /[?&]lite=([01])/.exec(location.search);
+if (lq) { fixedLite = true; setLite(lq[1] === '1'); }
+
+function frame(now) {
+  const raw = now - t0; t0 = now;
+  const dt = Math.min(60, raw);
+  if (!fixedLite && !lite && now > 2500 && raw < 250 && !document.hidden) {
+    fAcc += raw; fN++;
+    if (fN >= 90) { bad = fAcc / fN > 30 ? bad + 1 : 0; fAcc = 0; fN = 0; if (bad >= 2) setLite(true); }
+  }
+  const vh = innerHeight, y = scrollY;
+  // read the fishing page's position before this frame's style writes (avoids a forced layout)
+  const fr = (isAct[5] && mx > -999) ? stagePt(pages[5]) : null;
+  let curI = 0;
+  for (let i = 0; i < pages.length; i++) {
+    const pg = pages[i], top = tops[i], h = hs[i] - vh;
+    const p = h > 0 ? Math.min(1, Math.max(0, (y - top) / h)) : (y >= top - 2 ? 1 : 0);
+    P[pg.id] = p;
+    const ps = RM ? '.5' : p.toFixed(3);
+    if (ps !== lastP[i]) { lastP[i] = ps; pg.style.setProperty('--p', ps); }
+    const vis = top < y + vh && top + hs[i] > y;
+    if (vis !== isAct[i]) { isAct[i] = vis; pg.classList.toggle('act', vis); }
+    if (y + vh * .5 >= top) curI = i;
+    if (y + vh * .65 >= top && y < top + hs[i]) pg.classList.add('on');
+  }
+  if (curI !== lastI) {
+    lastI = curI; active = pages[curI]; setChars();
+    navA.forEach((a, i) => a.classList.toggle('cur', i === curI));
+    count.firstChild.textContent = String(curI + 1).padStart(2, '0');
+  }
+  const gs = (y / maxS).toFixed(4);
+  if (gs !== lastG) { lastG = gs; bar.style.setProperty('--g', gs); }
+
+  // page 5: the growing letters and their filter only change while the progress changes
+  const g4 = RM ? 1 : Math.min(1, P.p5 * 1.9);
+  if (g4 !== lastG4) {
+    lastG4 = g4;
+    const n = GC.length;
+    GC.forEach((c, i) => c.style.setProperty('--g', Math.min(1, Math.max(0, g4 * 1.6 - (i / n) * .6)).toFixed(3)));
+    gd.setAttribute('scale', Math.round(4 + (1 - g4) * 60));
+  }
+  // page 6 and 7: the flickering noise only runs while one of them is visible
+  if (!lite && (isAct[5] || isAct[6])) {
+    const sd = Math.floor(now / 200) % 50;
+    if (sd !== lastSeed) { lastSeed = sd; t2.setAttribute('seed', sd); }
+  }
+
+  if (!RM && !menu.classList.contains('open')) {
+    if (isAct[2]) {
+      const base = now / 22000 + P.p3 * .35;
+      const nb = lite ? 5 : birds.length;
+      for (let k = 0; k < nb; k++) {
+        const b = birds[k];
+        const u = ((base + b.off) % 1);
+        const a = route.getPointAtLength(u * rlen), c = route.getPointAtLength(Math.min(rlen, u * rlen + 3));
+        const ang = Math.atan2(c.y - a.y, c.x - a.x);
+        const nx = -Math.sin(ang), ny = Math.cos(ang);
+        const x = a.x + nx * b.lat, yy = a.y + ny * b.lat + Math.sin(now / 300 + b.ph) * 6;
+        const flap = .8 + Math.abs(Math.sin(now / 160 + b.ph)) * .25;
+        b.im.style.transform = `translate(${x - 60}px,${yy - 80}px) rotate(${ang * 57.3 * .5}deg) scale(${b.s},${b.s * flap})`;
+      }
+    }
+    if (isAct[5]) {
+      const [sx, sy] = fr || [-9999, -9999];
+      const nf = lite ? 24 : fish.length;
+      for (let k = 0; k < nf; k++) {
+        const f = fish[k];
+        f.u -= f.sp * dt / 1000 * (1 + P.p6 * .8);
+        if (f.u < 0) { f.u += 1; f.lat = rnd(-1, 1); }
+        const d = f.u * flen;
+        const a = fpath.getPointAtLength(d), c = fpath.getPointAtLength(Math.min(flen, d + 4));
+        const ang = Math.atan2(c.y - a.y, c.x - a.x);
+        const spread = 10 + f.u * 150;
+        let x = a.x + -Math.sin(ang) * f.lat * spread, yy = a.y + Math.cos(ang) * f.lat * spread + Math.sin(now / 400 + f.ph) * 8;
+        const dx = x - sx, dy = yy - sy, dd = Math.hypot(dx, dy);
+        const tx = dd < 200 ? dx / dd * (200 - dd) * .9 : 0, ty = dd < 200 ? dy / dd * (200 - dd) * .9 : 0;
+        f.ox += (tx - f.ox) * .12; f.oy += (ty - f.oy) * .12;
+        const sc = .3 + f.u * 1;
+        const wig = Math.sin(now / 120 + f.ph) * 8;
+        f.im.style.transform = `translate(${x + f.ox - 23}px,${yy + f.oy - 22}px) rotate(${ang * 57.3 + 225 + wig}deg) scale(${sc})`;
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+document.fonts.load('100px "Bagel Fat One"').then(() => document.fonts.ready).then(() => {
+  build();
+  measure();
+  GC = [...document.querySelectorAll('#p5 .grow .main .ch')];
+  requestAnimationFrame(frame);
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
